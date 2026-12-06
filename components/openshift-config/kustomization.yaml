@@ -15,3 +15,5 @@ resources:
   - ./admin-acks-configmap.yaml
   - ./banner.yaml
   - ./container-runtime-config.yaml
+  - ./platform-root-ca-configmap.yaml
+  - ./proxy-trust-patch.yaml

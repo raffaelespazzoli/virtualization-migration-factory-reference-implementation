@@ -1,0 +1,126 @@
+# Red Hat Edge Manager 1.3 on OpenShift.
+# Chart is vendored at charts/redhat-rhem (flightctl 1.3.2 templates, Chart.Name
+# redhat-rhem). The redhat-rhem OCI repo is not anonymously pullable. Image names
+# are the RHEM 1.3.2 rhel9 set from deploy/helm/helm-chart-opts.yaml. Empty
+# flightctl image tags resolve to the chart appVersion (1.3.2).
+#
+# ArgoCD renders this chart with `kustomize build --enable-helm`, which cannot
+# lookup live cluster objects. Values that the chart would otherwise discover
+# (base domain, OpenShift auth endpoints, ingress CA, cert-manager) are set here.
+
+global:
+  enableOpenShiftExtensions: "true"
+  # Standalone UI route. etl7 is a managed cluster; ACM/MCE run on the hub.
+  enableMulticlusterExtensions: "false"
+  # cert-manager is already installed (groups/all, sync-wave 6).
+  generateCertificates: cert-manager
+  exposeServicesMethod: route
+  # Stable across renders. `auto` follows Release.IsInstall, which helm template
+  # always reports as a fresh install.
+  routeExternalCertificate: "true"
+  # Single label under the cluster apps wildcard, so default DNS resolves
+  # api.apps.${CLUSTER_BASE_DOMAIN} and ui.apps.${CLUSTER_BASE_DOMAIN}.
+  # The chart's in-cluster default (<namespace>.apps.<base>) is outside that zone.
+  baseDomain: apps.${CLUSTER_BASE_DOMAIN}
+  auth:
+    type: openshift
+    insecureSkipTlsVerify: false
+    # CA that signs the cluster ingress certificate (oauth-openshift.apps.*).
+    # Same PEM as components/openshift-config/platform-root-ca-configmap.yaml.
+    # Devices and the flightctl CLI use it to verify the OpenShift OAuth authority.
+    caCert: |
+      -----BEGIN CERTIFICATE-----
+      MIIB3jCCAYSgAwIBAgIUDwJvodoLfviTv22fpXBBe1JTgbYwCgYIKoZIzj0EAwIw
+      TTELMAkGA1UEBhMCVVMxEDAOBgNVBAoTB0VUTCBMYWIxETAPBgNVBAsTCFBsYXRm
+      b3JtMRkwFwYDVQQDExBQbGF0Zm9ybSBSb290IENBMB4XDTI2MTEwMTA5MDY1NVoX
+      DTM2MTAyOTA5MDY1NVowTTELMAkGA1UEBhMCVVMxEDAOBgNVBAoTB0VUTCBMYWIx
+      ETAPBgNVBAsTCFBsYXRmb3JtMRkwFwYDVQQDExBQbGF0Zm9ybSBSb290IENBMFkw
+      EwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEv69yqP8oWcnaUs88PXd+VElJ3cVjThFE
+      n7+yT9kDBDaF7IFPpzZU32L4gGcZsvn37GIEH1sJofGvMVL2MGnlxKNCMEAwDgYD
+      VR0PAQH/BAQDAgGGMA8GA1UdEwEB/wQFMAMBAf8wHQYDVR0OBBYEFCgNBNurqX1d
+      0jeJ6/HLOtrI6krLMAoGCCqGSM49BAMCA0gAMEUCICYdow10H7VdWUj3A+m+kuiB
+      tE1K4CrBsgV6Da1IbMP1AiEArbYCCOjJxaIMcgeiT/mC7tmxk9EJdxCWhInL6+25
+      XPQ=
+      -----END CERTIFICATE-----
+    openshift:
+      authorizationUrl: https://oauth-openshift.apps.${CLUSTER_BASE_DOMAIN}/oauth/authorize
+      tokenUrl: https://oauth-openshift.apps.${CLUSTER_BASE_DOMAIN}/oauth/token
+      issuer: https://oauth-openshift.apps.${CLUSTER_BASE_DOMAIN}
+      # Pinned so GitOps renders do not rotate the OAuthClient and the API config.
+      clientSecret: 96507c4b143784593cfb4f0a966c0bae
+    aap:
+      enabled: false
+
+db:
+  builtin:
+    image:
+      image: registry.redhat.io/rhel9/postgresql-16
+      tag: "9.8-1793637208"
+
+kv:
+  image:
+    image: registry.redhat.io/rhel9/redis-7
+    tag: "9.8-1793253232"
+
+alertmanager:
+  image:
+    image: registry.redhat.io/rhacm2/prometheus-alertmanager-rhel9
+    tag: v2.15.0-1
+
+clusterCli:
+  image:
+    image: registry.redhat.io/openshift4/ose-cli-rhel9
+    tag: v4.20.0
+
+ubiMinimal:
+  image: registry.redhat.io/ubi9/ubi-minimal
+  tag: "9.8-1793578971"
+
+api:
+  image:
+    image: registry.redhat.io/rhem/flightctl-api-rhel9
+
+cliArtifacts:
+  image:
+    image: registry.redhat.io/rhem/flightctl-cli-artifacts-rhel9
+
+worker:
+  image:
+    image: registry.redhat.io/rhem/flightctl-worker-rhel9
+
+periodic:
+  image:
+    image: registry.redhat.io/rhem/flightctl-periodic-rhel9
+
+remoteAccess:
+  image:
+    image: registry.redhat.io/rhem/flightctl-remote-access-rhel9
+
+alertExporter:
+  image:
+    image: registry.redhat.io/rhem/flightctl-alert-exporter-rhel9
+
+alertmanagerProxy:
+  image:
+    image: registry.redhat.io/rhem/flightctl-alertmanager-proxy-rhel9
+
+imageBuilderApi:
+  image:
+    image: registry.redhat.io/rhem/flightctl-imagebuilder-api-rhel9
+
+imageBuilderWorker:
+  image:
+    image: registry.redhat.io/rhem/flightctl-imagebuilder-worker-rhel9
+
+telemetryGateway:
+  image:
+    image: registry.redhat.io/rhem/flightctl-telemetry-gateway-rhel9
+
+ui:
+  image:
+    image: registry.redhat.io/rhem/flightctl-ui-rhel9
+    pluginImage: registry.redhat.io/rhem/flightctl-ui-ocp-rhel9
+
+dbSetup:
+  image:
+    image: registry.redhat.io/rhem/flightctl-db-setup-rhel9

@@ -168,6 +168,45 @@ applications:
     source:
       path: clusters/etl6/overlays/soteria-instance
 
+# Red Hat Edge Manager (standalone route; ACM plugin stays off)
+
+  redhat-edge-manager:
+    annotations:
+      argocd.argoproj.io/sync-wave: '25'
+    destination:
+      namespace: edge-manager
+    source:
+      path: components/redhat-edge-manager
+    extraFields: |
+      ignoreDifferences:
+        - group: ""
+          kind: Secret
+          name: flightctl-db-app-secret
+          jsonPointers:
+            - /data
+        - group: ""
+          kind: Secret
+          name: flightctl-db-admin-secret
+          jsonPointers:
+            - /data
+        - group: ""
+          kind: Secret
+          name: flightctl-db-migration-secret
+          jsonPointers:
+            - /data
+        - group: ""
+          kind: Secret
+          name: flightctl-kv-secret
+          jsonPointers:
+            - /data
+        - group: ""
+          kind: Secret
+          name: flightctl-ca
+          jsonPointers:
+            - /data
+            - /metadata/annotations/reflector.v1.k8s.emberstack.com~1reflected-version
+            - /metadata/annotations/reflector.v1.k8s.emberstack.com~1reflected-at
+
 # Thanos long-term metrics storage
 
   thanos-local-configuration:

@@ -1,0 +1,18 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - namespace.yaml
+
+helmGlobals:
+  chartHome: charts
+
+helmCharts:
+  # Vendored from oci://quay.io/flightctl/charts/flightctl:1.3.2.
+  # Chart.Name is redhat-rhem so the UI sets IS_RHEM. Image tags in values.yaml
+  # point at registry.redhat.io/rhem. The redhat-rhem OCI repo is not anonymously pullable.
+  - name: redhat-rhem
+    releaseName: flightctl
+    namespace: edge-manager
+    version: 1.3.2
+    valuesFile: values.yaml

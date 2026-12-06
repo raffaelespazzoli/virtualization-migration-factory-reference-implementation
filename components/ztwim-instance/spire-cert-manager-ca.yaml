@@ -10,6 +10,7 @@
 #   1. SPIRE Server intermediate signing CA (UpstreamAuthority cert-manager plugin)
 #   2. VM x509pop bootstrap certificate signing
 #   3. x509pop server-side CA bundle (Secret directly mountable by SPIRE Server)
+#   4. Red Hat Edge Manager service CA (Reflector copy named flightctl-ca in edge-manager)
 #
 # Reference: OCP 4.22 ZTWIM docs §12.13.2
 
@@ -25,6 +26,7 @@ spec:
 # The resulting Secret is:
 #   - directly mountable by SPIRE Server for x509pop CA bundle
 #   - mirrored to cert-manager namespace by Reflector for the ClusterIssuer
+#   - mirrored to edge-manager as flightctl-ca for Red Hat Edge Manager
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
@@ -40,7 +42,7 @@ spec:
   secretTemplate:
     annotations:
       reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
-      reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: "cert-manager"
+      reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: "cert-manager,edge-manager"
       reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
       reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: "cert-manager"
 ---

@@ -1,0 +1,13 @@
+annotations:
+  charts.openshift.io/archs: x86_64
+  charts.openshift.io/name: Red Hat Edge Manager
+  charts.openshift.io/provider: Red Hat
+  charts.openshift.io/supportURL: https://access.redhat.com/support
+apiVersion: v2
+appVersion: 1.3.2
+description: A helm chart for Red Hat Edge Manager
+home: https://red.ht/rhem
+kubeVersion: '>= 1.32.0-0'
+name: redhat-rhem
+type: application
+version: 1.3.2

@@ -302,4 +302,12 @@ applications:
     destination:
       namespace: scylladb-operator
     source:
-      path: components/scylladb-operator                     
+      path: components/scylladb-operator
+
+  # redhat-edge-manager:
+  #   annotations:
+  #     argocd.argoproj.io/sync-wave: '25'
+  #   destination:
+  #     namespace: edge-manager
+  #   source:
+  #     path: components/redhat-edge-manager                     

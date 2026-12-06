@@ -10,5 +10,7 @@
     'clusters/etl4/overlays/persistent-reservations/vm.yaml',
     'components/trident-protect-configuration/object-store-secret.yaml',
     'clusters/etl6/overlays/vm-disk-test/vm-disk-test/templates/virtio-blk-vm.yaml',
-    'components/thanos-server-deployment/bucketweb-oauth-cookie.yaml'
+    'components/thanos-server-deployment/bucketweb-oauth-cookie.yaml',
+    # Pinned OpenShift OAuth clientSecret for offline Helm renders (GitOps).
+    'components/redhat-edge-manager/values.yaml'
   ]

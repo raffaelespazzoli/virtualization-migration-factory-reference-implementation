@@ -38,7 +38,7 @@ The base component uses `PLACEHOLDER` values that **must** be patched via a clus
 | `storageClass` | SpireServer | `ontap-nas` |
 | `upstreamAuthority.certManager` | SpireServer | issuer name, kind, namespace |
 
-> **⚠️ cert-manager resources:** The root CA Certificate is created in `zero-trust-workload-identity-manager` (via the component's namespace transformer). The resulting Secret (`spire-root-ca-secret`) is directly mountable by the SPIRE Server StatefulSet for x509pop. Reflector mirrors it to `cert-manager` namespace for the ClusterIssuers. **Requires `reflector-operator` to be deployed** (sync-wave 5).
+> **⚠️ cert-manager resources:** The root CA Certificate is created in `zero-trust-workload-identity-manager` (via the component's namespace transformer). The resulting Secret (`spire-root-ca-secret`) is directly mountable by the SPIRE Server StatefulSet for x509pop. Reflector auto-mirrors it to `cert-manager` for the ClusterIssuers, and the `edge-manager` namespace is allowed to pull a copy (`flightctl-ca`) for Red Hat Edge Manager. **Requires `reflector-operator` to be deployed** (sync-wave 5).
 
 > **⚠️ CREATE_ONLY_MODE:** The etl7 `ztwim-operator` overlay sets `CREATE_ONLY_MODE=true` on the operator Subscription (via `OperatorPolicy.spec.subscription.config.env`). This prevents the operator from reconciling (overwriting) the x509pop patches applied by the `x509pop-setup` Job. See OCP 4.22 ZTWIM docs §12.12.
 
