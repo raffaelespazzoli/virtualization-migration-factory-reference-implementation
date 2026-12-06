@@ -1,0 +1,38 @@
+# RHEM checks flightctl-* roles in edge-manager; OpenShift cluster-admin alone is not enough.
+# Group cluster-admin is defined in components/openshift-config/admin-group.yaml (raffa, obedin).
+# view is required for OpenShift organization discovery; flightctl-admin-edge-manager for API access.
+# flightctl-admin SA is the bootstrap Job identity (chart also binds flightctl-admin-edge-manager).
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: rhem-cluster-admin-view
+  namespace: edge-manager
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: view
+subjects:
+  - apiGroup: rbac.authorization.k8s.io
+    kind: Group
+    name: cluster-admin
+  - kind: ServiceAccount
+    name: flightctl-admin
+    namespace: edge-manager
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: rhem-cluster-admin-flightctl-admin
+  namespace: edge-manager
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: flightctl-admin-edge-manager
+subjects:
+  - apiGroup: rbac.authorization.k8s.io
+    kind: Group
+    name: cluster-admin
+  - kind: ServiceAccount
+    name: flightctl-admin
+    namespace: edge-manager

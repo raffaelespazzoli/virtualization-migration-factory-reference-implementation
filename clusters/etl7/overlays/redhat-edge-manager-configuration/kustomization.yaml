@@ -13,4 +13,5 @@ configMapGenerator:
     files:
       - inject-oci-auth.py
 resources:
+  - rbac.yaml
   - job.yaml

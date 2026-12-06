@@ -24,7 +24,9 @@ oc create secret generic registry-credentials \
   --from-file=.dockerconfigjson=$HOME/.docker/config.json
 ```
 
-2. The Job mounts that Secret, runs `inject-oci-auth.py` to add `ociAuth` to `repository-registry.yaml`, logs in with the `flightctl-admin` SA token, then `flightctl apply`s all bootstrap objects.
+2. The Job mounts that Secret, downloads `flightctl` from the CLI artifacts Route (`curl -k` + tar), injects `ociAuth` via `inject-oci-auth.py`, logs in as `flightctl-admin`, then `flightctl apply`s the bootstrap objects.
+
+`rbac.yaml` binds Group `cluster-admin` (raffa) and SA `flightctl-admin` to `view` + `flightctl-admin-edge-manager` in this namespace.
 
 ## Manual Job run (without Argo)
 

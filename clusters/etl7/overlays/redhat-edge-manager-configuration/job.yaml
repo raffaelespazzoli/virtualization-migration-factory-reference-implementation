@@ -13,7 +13,7 @@ spec:
   template:
     spec:
       restartPolicy: OnFailure
-      # SA already bound to flightctl-admin-edge-manager in edge-manager
+      # Chart SA with flightctl-admin-edge-manager; overlay also binds view for org discovery
       serviceAccountName: flightctl-admin
       containers:
         - name: flightctl
@@ -36,11 +36,16 @@ spec:
               fi
 
               echo "Fetching flightctl CLI from ${ARTIFACTS_URL}..."
-              # Path may vary by RHEM version; adjust if the artifacts index differs.
-              curl -fsSL "${ARTIFACTS_URL}/flightctl/linux/amd64/flightctl" -o /tmp/flightctl \
-                || curl -fsSL "${ARTIFACTS_URL}/linux/amd64/flightctl" -o /tmp/flightctl
+              # Artifacts Route uses the cluster ingress cert (platform CA). ose-cli
+              # does not trust that CA, so use -k (same as flightctl login below).
+              # Index lists filename flightctl-linux-amd64.tar.gz; nginx root serves
+              # archives as /{arch}/{os}/{filename}.
+              ARTIFACT_TGZ="/tmp/flightctl-linux-amd64.tar.gz"
+              curl -fLsk "${ARTIFACTS_URL}/amd64/linux/flightctl-linux-amd64.tar.gz" -o "$ARTIFACT_TGZ"
+              tar -xzf "$ARTIFACT_TGZ" -C /tmp flightctl
               chmod +x /tmp/flightctl
               flightctl() { /tmp/flightctl "$@"; }
+              flightctl version || true
 
               echo "Logging in to Flight Control as Job SA..."
               flightctl login "$API_URL" -k --token="$(cat /var/run/secrets/kubernetes.io/serviceaccount/token)"
