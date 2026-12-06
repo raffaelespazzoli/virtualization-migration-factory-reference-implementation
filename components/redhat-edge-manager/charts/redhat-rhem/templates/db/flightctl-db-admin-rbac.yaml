@@ -1,10 +1,17 @@
 ---
-# ServiceAccount for database migration jobs (needs admin access)
+# ServiceAccount for database migration jobs (needs admin access).
+# PreSync/pre-upgrade weight -15 so it exists before flightctl-db-migration-*-dryrun
+# (hook weight -10). Argo CD maps Helm pre-* hooks to PreSync and runs them before
+# regular chart resources, which is why a non-hook SA is missing when the dryrun starts.
 apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: flightctl-db-migration
   namespace: {{ default .Release.Namespace .Values.global.internalNamespace }}
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-weight: "-15"
+    helm.sh/hook-delete-policy: before-hook-creation
   labels:
     {{- include "flightctl.standardLabels" . | nindent 4 }}
     flightctl.service: flightctl-db-migration
@@ -38,6 +45,10 @@ kind: Role
 metadata:
   name: flightctl-db-admin-access
   namespace: {{ default .Release.Namespace .Values.global.internalNamespace }}
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-weight: "-15"
+    helm.sh/hook-delete-policy: before-hook-creation
   labels:
     {{- include "flightctl.standardLabels" . | nindent 4 }}
     flightctl.service: flightctl-db-admin
@@ -55,6 +66,10 @@ kind: Role
 metadata:
   name: flightctl-db-migration-access
   namespace: {{ default .Release.Namespace .Values.global.internalNamespace }}
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-weight: "-15"
+    helm.sh/hook-delete-policy: before-hook-creation
   labels:
     {{- include "flightctl.standardLabels" . | nindent 4 }}
     flightctl.service: flightctl-db-migration
@@ -72,6 +87,10 @@ kind: RoleBinding
 metadata:
   name: flightctl-db-migration-admin-access
   namespace: {{ default .Release.Namespace .Values.global.internalNamespace }}
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-weight: "-15"
+    helm.sh/hook-delete-policy: before-hook-creation
   labels:
     {{- include "flightctl.standardLabels" . | nindent 4 }}
     flightctl.service: flightctl-db-migration
@@ -92,6 +111,10 @@ kind: RoleBinding
 metadata:
   name: flightctl-db-migration-schema-access
   namespace: {{ default .Release.Namespace .Values.global.internalNamespace }}
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-weight: "-15"
+    helm.sh/hook-delete-policy: before-hook-creation
   labels:
     {{- include "flightctl.standardLabels" . | nindent 4 }}
     flightctl.service: flightctl-db-migration

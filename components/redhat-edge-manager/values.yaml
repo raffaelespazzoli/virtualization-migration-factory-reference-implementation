@@ -51,6 +51,12 @@ global:
     aap:
       enabled: false
 
+# Dry-run migration is a Helm pre-upgrade hook. Argo CD runs it as PreSync before
+# the DB Deployment and Secrets exist, so it can never succeed on a GitOps install.
+# The real install migration Job is a regular resource and still runs after Sync.
+upgradeHooks:
+  databaseMigrationDryRun: false
+
 db:
   builtin:
     image:
