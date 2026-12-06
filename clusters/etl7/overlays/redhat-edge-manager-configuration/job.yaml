@@ -45,6 +45,9 @@ spec:
               tar -xzf "$ARTIFACT_TGZ" -C /tmp flightctl
               chmod +x /tmp/flightctl
               flightctl() { /tmp/flightctl "$@"; }
+              # ose-cli runs as a random non-root UID with no home; flightctl
+              # persists client config under $HOME/.config/flightctl.
+              export HOME=/tmp
               flightctl version || true
 
               echo "Logging in to Flight Control as Job SA..."
