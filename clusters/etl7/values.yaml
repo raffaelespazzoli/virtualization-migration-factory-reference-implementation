@@ -179,28 +179,23 @@ applications:
       path: components/redhat-edge-manager
     extraFields: |
       ignoreDifferences:
-        - group: ""
-          kind: Secret
+        - kind: Secret
           name: flightctl-db-app-secret
           jsonPointers:
             - /data
-        - group: ""
-          kind: Secret
+        - kind: Secret
           name: flightctl-db-admin-secret
           jsonPointers:
             - /data
-        - group: ""
-          kind: Secret
+        - kind: Secret
           name: flightctl-db-migration-secret
           jsonPointers:
             - /data
-        - group: ""
-          kind: Secret
+        - kind: Secret
           name: flightctl-kv-secret
           jsonPointers:
             - /data
-        - group: ""
-          kind: Secret
+        - kind: Secret
           name: flightctl-ca
           jsonPointers:
             - /data
