@@ -1,0 +1,14 @@
+# OCI registry root for ImageBuild / ImageExport (and related pulls/pushes).
+# ociAuth is NOT in Git: the bootstrap Job reads Secret/registry-credentials
+# (kubernetes.io/dockerconfigjson) and injects ociAuth before flightctl apply.
+apiVersion: flightctl.io/v1beta1
+kind: Repository
+metadata:
+  name: registry
+spec:
+  type: oci
+  registry: quay.io
+  # Destination root: quay.io/raffaelespazzoli/image-more-fleet:<tag>
+  repository: raffaelespazzoli/image-mode-fleet
+  scheme: https
+  accessMode: ReadWrite

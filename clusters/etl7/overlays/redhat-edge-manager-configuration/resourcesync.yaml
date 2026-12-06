@@ -1,0 +1,8 @@
+apiVersion: flightctl.io/v1beta1
+kind: ResourceSync
+metadata:
+  name: fleets
+spec:
+  repository: fleet-config
+  targetRevision: main
+  path: /fleets

@@ -1,0 +1,16 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: edge-manager
+generatorOptions:
+  disableNameSuffixHash: true
+configMapGenerator:
+  - name: flightctl-bootstrap-objects
+    files:
+      - repository-fleet-config.yaml
+      - repository-registry.yaml
+      - resourcesync.yaml
+  - name: flightctl-bootstrap-scripts
+    files:
+      - inject-oci-auth.py
+resources:
+  - job.yaml

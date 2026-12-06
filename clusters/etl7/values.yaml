@@ -207,6 +207,14 @@ applications:
             - /metadata/annotations/reflector.v1.k8s.emberstack.com~1reflected-version
             - /metadata/annotations/reflector.v1.k8s.emberstack.com~1reflected-at
 
+  redhat-edge-manager-configuration:
+    annotations:
+      argocd.argoproj.io/sync-wave: '26'
+    destination:
+      namespace: edge-manager
+    source:
+      path: clusters/etl7/overlays/redhat-edge-manager-configuration
+
 # Thanos long-term metrics storage
 
   thanos-local-configuration:

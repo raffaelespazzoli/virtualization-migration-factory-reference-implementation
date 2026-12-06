@@ -1,0 +1,8 @@
+apiVersion: flightctl.io/v1beta1
+kind: Repository
+metadata:
+  name: fleet-config
+spec:
+  type: git
+  url: https://github.com/example-org/image-mode-fleet.git
+  # TODO: add credentials if the repo is private

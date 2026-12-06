@@ -1,0 +1,112 @@
+# Argo CD PostSync hook: applies Flight Control objects that are not Kubernetes CRDs.
+# For the OCI Repository, ociAuth is injected from a kubernetes.io/dockerconfigjson
+# Secret in this namespace (registry-credentials) — never stored in Git.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: flightctl-bootstrap
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: OnFailure
+      # SA already bound to flightctl-admin-edge-manager in edge-manager
+      serviceAccountName: flightctl-admin
+      containers:
+        - name: flightctl
+          # ose-cli has bash/python/curl; flightctl binary is fetched from the cluster artifacts route.
+          image: registry.redhat.io/openshift4/ose-cli:latest
+          command: ["/bin/bash", "-c"]
+          args:
+            - |
+              set -euo pipefail
+
+              API_URL="${FLIGHTCTL_API_URL:?}"
+              ARTIFACTS_URL="${FLIGHTCTL_CLI_ARTIFACTS_URL:?}"
+              REGISTRY_HOST="${REGISTRY_HOST:-quay.io}"
+              DOCKERCONFIG="/registry-auth/.dockerconfigjson"
+              SCRIPT="/scripts/inject-oci-auth.py"
+
+              if [[ ! -f "$DOCKERCONFIG" ]]; then
+                echo "ERROR: missing $DOCKERCONFIG — create Secret/${REGISTRY_SECRET_NAME} (kubernetes.io/dockerconfigjson) in this namespace" >&2
+                exit 1
+              fi
+
+              echo "Fetching flightctl CLI from ${ARTIFACTS_URL}..."
+              # Path may vary by RHEM version; adjust if the artifacts index differs.
+              curl -fsSL "${ARTIFACTS_URL}/flightctl/linux/amd64/flightctl" -o /tmp/flightctl \
+                || curl -fsSL "${ARTIFACTS_URL}/linux/amd64/flightctl" -o /tmp/flightctl
+              chmod +x /tmp/flightctl
+              flightctl() { /tmp/flightctl "$@"; }
+
+              echo "Logging in to Flight Control as Job SA..."
+              flightctl login "$API_URL" -k --token="$(cat /var/run/secrets/kubernetes.io/serviceaccount/token)"
+
+              WORK="$(mktemp -d)"
+              cp /objects/*.yaml "$WORK/"
+
+              echo "Injecting ociAuth for ${REGISTRY_HOST} from Secret/${REGISTRY_SECRET_NAME}..."
+              python3 "$SCRIPT" "$DOCKERCONFIG" "$REGISTRY_HOST" "$WORK/repository-registry.yaml"
+
+              echo "Applying bootstrap objects..."
+              flightctl apply -f "$WORK/"
+              flightctl get repositories
+              echo "Bootstrap complete."
+          env:
+            - name: FLIGHTCTL_API_URL
+              value: https://api.apps.etl7.ocp.rht-labs.com
+            - name: FLIGHTCTL_CLI_ARTIFACTS_URL
+              value: https://cli-artifacts.apps.etl7.ocp.rht-labs.com
+            - name: REGISTRY_HOST
+              value: quay.io
+            - name: REGISTRY_SECRET_NAME
+              value: registry-credentials
+          volumeMounts:
+            - name: objects
+              mountPath: /objects
+              readOnly: true
+            - name: scripts
+              mountPath: /scripts
+              readOnly: true
+            - name: registry-auth
+              mountPath: /registry-auth
+              readOnly: true
+      volumes:
+        - name: objects
+          configMap:
+            name: flightctl-bootstrap-objects
+        - name: scripts
+          configMap:
+            name: flightctl-bootstrap-scripts
+            defaultMode: 0555
+        - name: registry-auth
+          secret:
+            secretName: registry-credentials
+            items:
+              - key: .dockerconfigjson
+                path: .dockerconfigjson
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: flightctl-bootstrap-registry-secret
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames: ["registry-credentials"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: flightctl-bootstrap-registry-secret
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: flightctl-bootstrap-registry-secret
+subjects:
+  - kind: ServiceAccount
+    name: flightctl-admin
