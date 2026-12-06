@@ -7,7 +7,7 @@ metadata:
   name: registry
 spec:
   type: oci
-f  # Host only — RHEM 1.3 OCI spec has no repository path field.
+  # Host only — RHEM 1.3 OCI spec has no repository path field.
   # ImageBuild/ImageExport use full refs (e.g. quay.io/raffaelespazzoli/image-mode-fleet:<tag>).
   registry: quay.io
   scheme: https
