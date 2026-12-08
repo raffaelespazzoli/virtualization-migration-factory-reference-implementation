@@ -201,6 +201,10 @@ applications:
             - /data
             - /metadata/annotations/reflector.v1.k8s.emberstack.com~1reflected-version
             - /metadata/annotations/reflector.v1.k8s.emberstack.com~1reflected-at
+        - kind: StatefulSet
+          name: flightctl-alertmanager
+          jsonPointers:
+            - /spec/volumeClaimTemplates
 
   redhat-edge-manager-configuration:
     annotations:
