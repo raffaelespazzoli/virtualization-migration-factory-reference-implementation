@@ -208,7 +208,9 @@ applications:
     destination:
       namespace: edge-manager
     source:
-      path: clusters/etl7/overlays/redhat-edge-manager-configuration
+      path: platform
+      repoURL: https://github.com/raffaelespazzoli/image-mode-fleet.git
+
 
 # Thanos long-term metrics storage
 
