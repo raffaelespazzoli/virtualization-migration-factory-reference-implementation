@@ -1,0 +1,21 @@
+# AppProject for Applications that sync from image-mode-fleet.
+# Mirrors the permissive default project, but restricts sourceRepos to that repo.
+# Lives in openshift-gitops even though the owning Application destinations edge-manager.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: image-mode-fleet
+  namespace: openshift-gitops
+  # Keep the project if the redhat-edge-manager Application is deleted.
+  annotations:
+    argocd.argoproj.io/sync-options: Delete=false
+spec:
+  description: Project for Applications sourcing https://github.com/raffaelespazzoli/image-mode-fleet.git
+  sourceRepos:
+    - https://github.com/raffaelespazzoli/image-mode-fleet.git
+  destinations:
+    - namespace: '*'
+      server: '*'
+  clusterResourceWhitelist:
+    - group: '*'
+      kind: '*'
