@@ -304,6 +304,16 @@ applications:
     source:
       path: components/scylladb-operator
 
+# Builds (Shipwright)
+
+  openshift-builds-operator:
+    annotations:
+      argocd.argoproj.io/sync-wave: '5'
+    destination:
+      namespace: openshift-builds
+    source:
+      path: components/openshift-builds-operator
+
   # redhat-edge-manager:
   #   annotations:
   #     argocd.argoproj.io/sync-wave: '25'

@@ -1,0 +1,38 @@
+apiVersion: policy.open-cluster-management.io/v1beta1
+kind: OperatorPolicy
+metadata:
+  name: openshift-builds-operator
+  namespace: open-cluster-management-policies
+spec:
+  upgradeApproval: Automatic
+  complianceConfig:
+    catalogSourceUnhealthy: Compliant
+    deploymentsUnavailable: NonCompliant
+    upgradesAvailable: Compliant
+  complianceType: musthave
+  remediationAction: enforce
+  removalBehavior:
+    clusterServiceVersions: Delete
+    customResourceDefinitions: Keep
+    operatorGroups: DeleteIfUnused
+    subscriptions: Delete
+  severity: medium
+  # AllNamespaces install mode — no targetNamespaces
+  operatorGroup:
+    name: openshift-builds-operator
+    namespace: openshift-builds
+  subscription:
+    channel: latest
+    name: openshift-builds-operator
+    namespace: openshift-builds
+    source: redhat-operators
+    sourceNamespace: openshift-marketplace
+    startingCSV: openshift-builds-operator.v1.9.2
+  versions:
+    - openshift-builds-operator.v1.8.0
+    - openshift-builds-operator.v1.8.1
+    - openshift-builds-operator.v1.8.2
+    - openshift-builds-operator.v1.8.3
+    - openshift-builds-operator.v1.9.0
+    - openshift-builds-operator.v1.9.1
+    - openshift-builds-operator.v1.9.2
