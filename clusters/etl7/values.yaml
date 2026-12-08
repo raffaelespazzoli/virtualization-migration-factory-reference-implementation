@@ -216,6 +216,16 @@ applications:
       path: platform
       repoURL: https://github.com/raffaelespazzoli/image-mode-fleet.git
 
+  redhat-edge-manager-vms:
+    annotations:
+      argocd.argoproj.io/sync-wave: '26'
+    project: image-mode-fleet
+    destination:
+      namespace: openshift-gitops
+    source:
+      path: vms
+      repoURL: https://github.com/raffaelespazzoli/image-mode-fleet.git      
+
 
 # Thanos long-term metrics storage
 
