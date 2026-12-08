@@ -304,11 +304,19 @@ applications:
     source:
       path: components/scylladb-operator
 
-# Builds (Shipwright)
+# Builds (Shipwright) — Pipelines is required before Shipwright CRDs appear
+
+  openshift-pipelines-operator:
+    annotations:
+      argocd.argoproj.io/sync-wave: '5'
+    destination:
+      namespace: openshift-operators
+    source:
+      path: components/openshift-pipelines-operator
 
   openshift-builds-operator:
     annotations:
-      argocd.argoproj.io/sync-wave: '5'
+      argocd.argoproj.io/sync-wave: '6'
     destination:
       namespace: openshift-builds
     source:

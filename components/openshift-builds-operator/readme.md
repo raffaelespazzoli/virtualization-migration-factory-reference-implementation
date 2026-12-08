@@ -14,7 +14,8 @@ Installs **Builds for Red Hat OpenShift**, the productized Shipwright build fram
 
 | Part | Sync-Wave | Purpose |
 |------|-----------|---------|
-| `openshift-builds-operator` | 5 | Namespace + OperatorPolicy (AllNamespaces) |
+| `openshift-pipelines-operator` | 5 | Tekton prerequisite |
+| `openshift-builds-operator` | 6 | Namespace + OperatorPolicy (AllNamespaces) |
 
 No separate instance component: the operator reconciles the default `OpenShiftBuild`/`ShipwrightBuild` cluster resources itself.
 
@@ -32,8 +33,8 @@ No separate instance component: the operator reconciles the default `OpenShiftBu
 
 ## Dependencies
 
-- **Red Hat OpenShift Pipelines Operator** is a documented prerequisite. Controllers and Tekton-related pods are expected in `openshift-operators`. This fleet does not yet ship a Pipelines component — install Pipelines on the cluster before relying on Builds.
-- Components that create `Build` / `BuildRun` CRs (for example edge image builds) should sync after wave 5.
+- **`openshift-pipelines-operator`** (wave 5) is required. Without Tekton, `ShipwrightBuild` stays stuck on `tekton operator not installed` and Shipwright API CRDs (`builds.shipwright.io`, etc.) never appear.
+- Components that create `Build` / `BuildRun` CRs should sync after wave 6.
 
 ## Customization Points
 

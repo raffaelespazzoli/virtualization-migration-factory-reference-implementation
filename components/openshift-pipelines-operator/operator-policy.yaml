@@ -1,0 +1,48 @@
+apiVersion: policy.open-cluster-management.io/v1beta1
+kind: OperatorPolicy
+metadata:
+  name: openshift-pipelines-operator
+  namespace: open-cluster-management-policies
+spec:
+  upgradeApproval: Automatic
+  complianceConfig:
+    catalogSourceUnhealthy: Compliant
+    deploymentsUnavailable: NonCompliant
+    upgradesAvailable: Compliant
+  complianceType: musthave
+  remediationAction: enforce
+  removalBehavior:
+    clusterServiceVersions: Delete
+    customResourceDefinitions: Keep
+    operatorGroups: DeleteIfUnused
+    subscriptions: Delete
+  severity: medium
+  # Installs into openshift-operators, which already has the cluster-owned
+  # global-operators OperatorGroup — omit operatorGroup so OperatorPolicy reuses it.
+  subscription:
+    channel: latest
+    name: openshift-pipelines-operator-rh
+    namespace: openshift-operators
+    source: redhat-operators
+    sourceNamespace: openshift-marketplace
+    startingCSV: openshift-pipelines-operator-rh.v1.24.4
+  versions:
+    - openshift-pipelines-operator-rh.v1.22.0
+    - openshift-pipelines-operator-rh.v1.22.1
+    - openshift-pipelines-operator-rh.v1.22.2
+    - openshift-pipelines-operator-rh.v1.22.3
+    - openshift-pipelines-operator-rh.v1.22.4
+    - openshift-pipelines-operator-rh.v1.22.5
+    - openshift-pipelines-operator-rh.v1.22.6
+    - openshift-pipelines-operator-rh.v1.22.7
+    - openshift-pipelines-operator-rh.v1.23.0
+    - openshift-pipelines-operator-rh.v1.23.1
+    - openshift-pipelines-operator-rh.v1.23.2
+    - openshift-pipelines-operator-rh.v1.23.3
+    - openshift-pipelines-operator-rh.v1.23.4
+    - openshift-pipelines-operator-rh.v1.23.5
+    - openshift-pipelines-operator-rh.v1.24.0
+    - openshift-pipelines-operator-rh.v1.24.1
+    - openshift-pipelines-operator-rh.v1.24.2
+    - openshift-pipelines-operator-rh.v1.24.3
+    - openshift-pipelines-operator-rh.v1.24.4
