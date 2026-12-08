@@ -299,9 +299,9 @@ compactor:
   replicaCount: 1
 
   retention:
-    resolutionRaw: 30d
-    resolution5m: 180d
-    resolution1h: 365d
+    resolutionRaw: 5d
+    resolution5m: 5d
+    resolution1h: 5d
 
   service:
     type: ClusterIP

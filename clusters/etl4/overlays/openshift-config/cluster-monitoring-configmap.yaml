@@ -61,6 +61,7 @@ data:
           cpu: 200m
           memory: 500Mi
     prometheusK8s:
+      retention: 5d
       additionalAlertmanagerConfigs:
       - apiVersion: v2
         bearerToken:
